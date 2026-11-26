@@ -36,6 +36,13 @@ def main():
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(line)
     os.chmod(path, 0o644)
+    # Read-back verification guard: the bytes on disk must be exactly the
+    # intended line, within the 1..120 char gate, before we report success.
+    expected = line.encode("utf-8")
+    with open(path, "rb") as fh:
+        written = fh.read()
+    if written != expected or not 1 <= len(written) <= 120:
+        raise SystemExit("read-back verification failed: output mismatch")
 
 
 if __name__ == "__main__":
